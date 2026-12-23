@@ -5,17 +5,43 @@ const setupTestDB = require('../utils/setupTestDB');
 const { userOne, insertUsers } = require('../fixtures/user.fixture');
 const { userOneAccessToken } = require('../fixtures/token.fixture');
 
-setupTestDB();
+// The model's reply is fixed here, so the suite needs no API key and no network.
+// The last question has only three options: the parser must drop it.
+const mockReply = `1. How many surahs are in Juz Amma?
+A) 30
+B) 37
+C) 40
+D) 114
+Answer: B
 
-// Increase timeout for all tests in this suite
-jest.setTimeout(30000);
+2. Which surah opens Juz Amma?
+A) An-Naba
+B) Al-Mulk
+C) Al-Ikhlas
+D) An-Nas
+Answer: A
+
+3. Which surah is this?
+A) One
+B) Two
+C) Three
+Answer: A`;
+
+jest.mock('@google/genai', () => ({
+  GoogleGenAI: class {
+    constructor() {
+      this.models = { generateContent: async () => ({ candidates: [{ content: { parts: [{ text: mockReply }] } }] }) };
+    }
+  },
+}));
+
+setupTestDB();
 
 describe('Quiz routes', () => {
   let generatedQuiz;
 
   beforeEach(async () => {
     await insertUsers([userOne]);
-    // Generate a quiz before each test
     const res = await request(app)
       .get('/v1/quiz')
       .query({ topic: 'Surahs 78 to 114', numQuestions: 10 })
@@ -23,12 +49,6 @@ describe('Quiz routes', () => {
       .send()
       .expect(httpStatus.OK);
     generatedQuiz = res.body.data;
-    // Wait for the quiz to be fully generated and populated
-    await new Promise((resolve) => setTimeout(resolve, 10000));
-    // Ensure the quiz has questions before proceeding
-    if (!generatedQuiz.questions || !Array.isArray(generatedQuiz.questions) || generatedQuiz.questions.length === 0) {
-      throw new Error('Quiz generation failed - no questions were generated');
-    }
   });
 
   describe('GET /v1/quiz', () => {
@@ -52,7 +72,7 @@ describe('Quiz routes', () => {
       expect(res.body.data).toHaveProperty('description');
       expect(res.body.data).toHaveProperty('questions');
       expect(Array.isArray(res.body.data.questions)).toBe(true);
-      expect(res.body.data.questions.length).toBeGreaterThan(0);
+      expect(res.body.data.questions).toHaveLength(2);
     });
 
     test('should return 401 if access token is missing', async () => {
@@ -154,6 +174,17 @@ describe('Quiz routes', () => {
       expect(res.body.data.score).toBe(generatedQuiz.questions.length - 1);
       expect(res.body.data.totalQuestions).toBe(generatedQuiz.questions.length);
       expect(res.body.data.correctAnswers).toBe(generatedQuiz.questions.length - 1);
+    });
+
+    test('should return 400 if the same question is answered twice', async () => {
+      const [first] = generatedQuiz.questions;
+      const answer = { questionId: first._id, selectedOption: first.correctAnswer };
+
+      await request(app)
+        .post('/v1/quiz/submit')
+        .set('Authorization', `Bearer ${userOneAccessToken}`)
+        .send({ quizId: generatedQuiz.id, answers: [answer, answer] })
+        .expect(httpStatus.BAD_REQUEST);
     });
 
     test('should return 400 if quizId is missing', async () => {

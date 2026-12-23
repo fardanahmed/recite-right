@@ -1,104 +1,44 @@
-# Recite Right — Quran Recitation Backend API
+# Recite Right
 
-A production-ready RESTful API for Quran recitation tracking, built with Node.js, Express, and MongoDB. Features JWT-based authentication, role-based access control, compound database indexing, and 90%+ test coverage.
+A backend API for a Quran recitation app: surah data, search, and quizzes written by a language model. Node.js, Express and MongoDB. A learning project from 2025, not deployed.
 
-Built on the [node-express-boilerplate](https://github.com/hagopj13/node-express-boilerplate) for infrastructure setup, with custom business logic, models, and API design implemented from scratch.
+It is a fork of [hagopj13/node-express-boilerplate](https://github.com/hagopj13/node-express-boilerplate), which provides the sign-in flow, the user routes, roles, pagination, logging and the Docker setup.
 
-## Tech Stack
+## What I added
 
-| Layer | Technology |
-|-------|-----------|
-| Runtime | Node.js |
-| Framework | Express.js |
-| Database | MongoDB (Mongoose ODM) |
-| Auth | JWT (Access + Refresh tokens) |
-| Validation | Joi |
-| Testing | Jest + Supertest |
-| Linting | ESLint + Prettier + Husky |
-| CI | Travis CI |
-| Containerization | Docker + Docker Compose |
+- **Quizzes.** `GET /v1/quiz?topic=...` asks Google's Gemini model for multiple-choice questions. The reply is plain text, so the code parses it and drops any question that does not have four options and a valid answer. `POST /v1/quiz/submit` scores the answers and saves the attempt.
+- **Surahs.** `GET /v1/surah/dashboard` lists the surahs of Juz Amma (78 to 114) and `GET /v1/surah/get-surah/:surahId` returns one.
+- **Search.** `GET /v1/search?query=...` finds a surah by its Arabic or English name.
+- **One response format** for every success: `success`, `message`, `data`, `error`.
 
-## 🏗️ System Architecture
+## Known limits
 
-```mermaid
-graph TD
-    Client[Client Apps] -->|HTTP/REST| Express[Express.js API]
-    
-    subgraph Backend [Node.js Backend]
-        Express --> Routes[API Routes]
-        Routes --> Middlewares[Auth & Validation]
-        Middlewares --> Controllers[Controllers]
-        Controllers --> Services[Business Logic]
-        Services --> Models[Mongoose Models]
-    end
-    
-    Models -->|Mongoose ODM| MongoDB[(MongoDB Cluster)]
-```
+- The quiz reply includes the correct answers, so a client can read them before submitting.
+- `get-surah` reads the text from a data file in another repository that is no longer public, so it fails at the moment. The list, the search and the quizzes do not use that file.
+- The model's reply is parsed as text. Gemini's structured output would be safer.
 
-## Features
+## Run it
 
-- **JWT Authentication** — Access and refresh token flow with secure cookie handling
-- **Role-Based Access Control** — Admin, User, and custom roles with route-level enforcement
-- **Compound Indexing** — Optimized MongoDB queries with multi-field indexes for fast lookups
-- **Input Validation** — Request validation using Joi schemas on all endpoints
-- **Error Handling** — Centralized error middleware with structured JSON error responses
-- **Pagination & Filtering** — Built-in query parameter support for list endpoints
-- **Test Coverage 90%+** — Unit and integration tests with Jest and Supertest
-- **Docker Ready** — Multi-stage Docker builds with separate dev/test/prod configurations
-- **API Documentation** — Auto-generated Swagger docs
-- **Code Quality** — ESLint + Prettier with pre-commit hooks via Husky
-
-## Quick Start
+You need Node.js 20 or newer, a MongoDB server and a Gemini API key.
 
 ```bash
-# Clone
 git clone https://github.com/fardanahmed/recite-right.git
 cd recite-right
-
-# Install
 npm install
-
-# Configure
-cp .env.example .env
-# Edit .env with your MongoDB URI and JWT secret
-
-# Run
+cp .env.example .env   # set MONGODB_URL, JWT_SECRET and GEMINI_API_KEY
 npm run dev
 ```
 
-## Project Structure
+The API documentation is at `http://localhost:3000/v1/docs` in development.
 
-```
-src/
-├── config/         # Environment config, logging, Morgan setup
-├── controllers/    # Route handlers
-├── middlewares/     # Auth, validation, error handling
-├── models/         # Mongoose schemas with compound indexes
-├── routes/         # Express route definitions
-├── services/       # Business logic layer
-├── utils/          # Helpers (pagination, token generation)
-└── validations/    # Joi validation schemas
-tests/
-├── integration/    # API endpoint tests
-└── unit/           # Service-level tests
-```
-
-## Testing
+## Tests
 
 ```bash
-npm test              # Run all tests
-npm run test:watch    # Watch mode
-npm run coverage      # Coverage report
+npm test
 ```
 
-## Docker
-
-```bash
-docker-compose up                           # Development
-docker-compose -f docker-compose.prod.yml up  # Production
-docker-compose -f docker-compose.test.yml up  # Tests
-```
+133 tests, unit and integration, against a real MongoDB. The Gemini call is mocked, so they need no real key and no internet. Many of the tests come from the boilerplate; the quiz and search tests are mine.
 
 ## License
 
-MIT
+MIT. The original copyright notice is in [LICENSE](LICENSE).

@@ -34,6 +34,7 @@ describe('Auth routes', () => {
       expect(res.body).toEqual({
         success: true,
         message: 'User registered successfully',
+        error: null,
         data: {
           user: {
             id: expect.anything(),
@@ -135,6 +136,7 @@ describe('Auth routes', () => {
       expect(res.body).toEqual({
         success: true,
         message: 'Login successful',
+        error: null,
         data: {
           user: {
             id: expect.anything(),
@@ -249,6 +251,7 @@ describe('Auth routes', () => {
       expect(res.body).toEqual({
         success: true,
         message: 'Tokens refreshed successfully',
+        error: null,
         data: {
           access: { token: expect.anything(), expires: expect.anything() },
           refresh: { token: expect.anything(), expires: expect.anything() },
@@ -522,7 +525,7 @@ describe('Auth routes', () => {
   describe('POST /v1/auth/verify-email', () => {
     test('should return 204 and verify the email', async () => {
       await insertUsers([userOne]);
-      const expires = moment().add(config.jwt.verifyEmailExpirationDays, 'days');
+      const expires = moment().add(config.jwt.verifyEmailExpirationMinutes, 'minutes');
       const verifyEmailToken = tokenService.generateToken(userOne._id, expires, tokenTypes.VERIFY_EMAIL);
       await tokenService.saveToken(verifyEmailToken, userOne._id, expires, tokenTypes.VERIFY_EMAIL);
 
@@ -553,7 +556,7 @@ describe('Auth routes', () => {
 
     test('should return 401 if verify email token is blacklisted', async () => {
       await insertUsers([userOne]);
-      const expires = moment().add(config.jwt.verifyEmailExpirationDays, 'days');
+      const expires = moment().add(config.jwt.verifyEmailExpirationMinutes, 'minutes');
       const verifyEmailToken = tokenService.generateToken(userOne._id, expires, tokenTypes.VERIFY_EMAIL);
       await tokenService.saveToken(verifyEmailToken, userOne._id, expires, tokenTypes.VERIFY_EMAIL, true);
 
@@ -588,7 +591,7 @@ describe('Auth routes', () => {
     });
 
     test('should return 401 if user is not found', async () => {
-      const expires = moment().add(config.jwt.verifyEmailExpirationDays, 'days');
+      const expires = moment().add(config.jwt.verifyEmailExpirationMinutes, 'minutes');
       const verifyEmailToken = tokenService.generateToken(userOne._id, expires, tokenTypes.VERIFY_EMAIL);
       await tokenService.saveToken(verifyEmailToken, userOne._id, expires, tokenTypes.VERIFY_EMAIL);
 
