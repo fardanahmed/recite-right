@@ -19,6 +19,7 @@ const submitQuiz = {
         }),
       )
       .min(1)
+      .unique('questionId')
       .required(),
   }),
 };
