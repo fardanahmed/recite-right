@@ -48,7 +48,7 @@ The API documentation is at `http://localhost:3000/v1/docs` in development.
 npm test
 ```
 
-144 tests, unit and integration, against a real MongoDB. The model and the text service are replaced, so they need no key and no internet. The sign-in and user tests come from the boilerplate; the quiz, search and surah tests are mine.
+145 tests, unit and integration, against a real MongoDB. The model and the text service are replaced, so they need no key and no internet. The sign-in and user tests come from the boilerplate; the quiz, search and surah tests are mine.
 
 ## License
 

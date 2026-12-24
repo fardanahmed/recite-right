@@ -94,7 +94,7 @@
   },
   "overrides": {
     "swagger-jsdoc": {
-      "minimatch": "11.0.22"
+      "glob": "15.0.10"
     }
   }
 }
