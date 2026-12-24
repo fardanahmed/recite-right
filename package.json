@@ -24,8 +24,7 @@
     "docker:dev": "docker-compose -f docker-compose.yml -f docker-compose.dev.yml up",
     "docker:test": "docker-compose -f docker-compose.yml -f docker-compose.test.yml up",
     "prepare": "husky install",
-    "clean": "rimraf node_modules",
-    "clean:install": "npm run clean && npm install",
+    "clean:install": "npm ci",
     "validate": "npm run lint && npm test"
   },
   "keywords": [
@@ -89,12 +88,27 @@
     "node-mocks-http": "^1.14.1",
     "nodemon": "^3.1.0",
     "prettier": "^3.2.5",
-    "rimraf": "^5.0.10",
     "supertest": "^6.3.4"
   },
   "overrides": {
     "swagger-jsdoc": {
       "glob": "15.0.10"
+    },
+    "@jest/reporters": {
+      "glob": "^14.0.6"
+    },
+    "jest-config": {
+      "glob": "^14.0.6"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.6"
+    },
+    "test-exclude": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.22"
+    },
+    "nodemon": {
+      "minimatch": "^11.0.22"
     }
   }
 }
