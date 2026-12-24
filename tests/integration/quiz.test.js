@@ -91,6 +91,14 @@ describe('POST /v1/quiz', () => {
   });
 });
 
+describe('the limit', () => {
+  test('20 quizzes an hour, and mistakes do not count', async () => {
+    await other('post', '', { topic: 'x' }).expect(400);
+    for (let i = 0; i < 20; i += 1) await other('post', '', { topic: 'Juz Amma' }).expect(201);
+    await other('post', '', { topic: 'Juz Amma' }).expect(429);
+  });
+});
+
 describe('POST /v1/quiz/submit', () => {
   test('gives the score and the right answers', async () => {
     const quiz = await make();

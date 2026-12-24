@@ -40,7 +40,7 @@ const router = express.Router();
  *       "429": { description: Too many quizzes in one hour }
  *       "502": { description: The model did not answer, or sent no usable questions }
  */
-router.post('/', auth(), quizLimiter, validate(quizValidation.generateQuiz), quizController.createQuiz);
+router.post('/', auth(), validate(quizValidation.generateQuiz), quizLimiter, quizController.createQuiz);
 
 /**
  * @swagger
