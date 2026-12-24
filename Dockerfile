@@ -1,4 +1,4 @@
-FROM node:20-alpine-slim
+FROM node:22-alpine
 
 RUN apk add --no-cache tini && \
   mkdir -p /usr/src/node-app && \
@@ -10,7 +10,7 @@ COPY package.json package-lock.json ./
 
 USER node
 
-RUN npm ci --production
+RUN npm ci --omit=dev --ignore-scripts
 
 COPY --chown=node:node . .
 

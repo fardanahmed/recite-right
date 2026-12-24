@@ -18,6 +18,8 @@ const envVarsSchema = Joi.object()
     JWT_VERIFY_EMAIL_EXPIRATION_MINUTES: Joi.number()
       .default(10)
       .description('minutes after which verify email token expires'),
+    GEMINI_API_KEY: Joi.string().required().description('key for the model that writes the quizzes'),
+    GEMINI_MODEL: Joi.string().default('gemini-flash-latest').description('model that writes the quizzes'),
     SMTP_HOST: Joi.string().description('server that will send the emails'),
     SMTP_PORT: Joi.number().description('port to connect to the email server'),
     SMTP_USERNAME: Joi.string().description('username for email server'),
@@ -50,6 +52,10 @@ module.exports = {
     refreshExpirationDays: envVars.JWT_REFRESH_EXPIRATION_DAYS,
     resetPasswordExpirationMinutes: envVars.JWT_RESET_PASSWORD_EXPIRATION_MINUTES,
     verifyEmailExpirationMinutes: envVars.JWT_VERIFY_EMAIL_EXPIRATION_MINUTES,
+  },
+  gemini: {
+    apiKey: envVars.GEMINI_API_KEY,
+    model: envVars.GEMINI_MODEL,
   },
   email: {
     smtp: {

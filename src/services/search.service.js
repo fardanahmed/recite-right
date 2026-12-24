@@ -1,19 +1,19 @@
-/* eslint-disable prettier/prettier */
-const { Surah } = require('../models');
+const surahs = require('../components/surahs');
 
-const searchService = async (query) => {
-  const searchQuery = query
-    ? {
-      $or: [
-        { name: { $regex: query, $options: 'i' } },
-        { englishName: { $regex: query, $options: 'i' } },
-        { englishNameTranslation: { $regex: query, $options: 'i' } },
-      ],
-    }
-    : {};
+const all = Object.entries(surahs).map(([id, { arabic, latin, english, ayah, location }]) => ({
+  id: Number(id),
+  arabicName: arabic,
+  name: latin,
+  englishName: english,
+  numberOfAyahs: ayah,
+  revelationType: location === 1 ? 'Meccan' : 'Medinan',
+}));
 
-  const surahs = await Surah.find(searchQuery).sort({ numberOfAyahs: 1 });
-  return surahs;
+const searchService = (query = '') => {
+  const wanted = query.trim().toLowerCase();
+  return all.filter(({ arabicName, name, englishName }) =>
+    [arabicName, name, englishName].some((text) => text.toLowerCase().includes(wanted)),
+  );
 };
 
 module.exports = {

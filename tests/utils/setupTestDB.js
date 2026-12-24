@@ -1,9 +1,11 @@
+const os = require('os');
 const mongoose = require('mongoose');
 const config = require('../../src/config/config');
 
 const setupTestDB = () => {
   beforeAll(async () => {
-    await mongoose.connect(config.mongoose.url, config.mongoose.options);
+    // The driver loads os with import(), which Jest can't run, so it is handed over here.
+    await mongoose.connect(config.mongoose.url, { ...config.mongoose.options, runtimeAdapters: { os } });
   });
 
   beforeEach(async () => {

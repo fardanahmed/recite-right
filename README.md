@@ -6,20 +6,31 @@ It is a fork of [hagopj13/node-express-boilerplate](https://github.com/hagopj13/
 
 ## What I added
 
-- **Quizzes.** `GET /v1/quiz?topic=...` asks Google's Gemini model for multiple-choice questions. The reply is plain text, so the code parses it and drops any question that does not have four options and a valid answer. `POST /v1/quiz/submit` scores the answers and saves the attempt.
-- **Surahs.** `GET /v1/surah/dashboard` lists the surahs of Juz Amma (78 to 114) and `GET /v1/surah/get-surah/:surahId` returns one.
-- **Search.** `GET /v1/search?query=...` finds a surah by its Arabic or English name.
-- **One response format** for every success: `success`, `message`, `data`, `error`.
+- **Quizzes.** `POST /v1/quiz` asks Google's Gemini model for multiple-choice questions in a fixed JSON shape. The code still checks each one and drops any that does not have four different options and one valid answer.
+- **No peeking.** The right answers are not in the reply. You get them with your score, and you can answer a quiz once, even if you send it four times at the same moment.
+- **Surahs.** `GET /v1/surah/dashboard` lists the surahs of Juz Amma (78 to 114). `GET /v1/surah/get-surah/:surahId` returns one of the 114 with its text, from [Al Quran Cloud](https://alquran.cloud/api). An incomplete text is refused.
+- **Search.** `GET /v1/search?query=...` finds a surah by its Arabic, Latin or English name.
+- **Limits.** 20 quizzes an hour per user, because every quiz is a call to a paid service.
+
+## What I fixed in December 2026
+
+I came back to this and found that most of it had stopped working, while all the tests were green.
+
+- Google had switched off the model it asked for. It now uses the name that follows the newest Flash model.
+- The reply to a new quiz included the answers.
+- Search looked in a database table that nothing ever filled.
+- The surah text came from a file that is no longer public.
+- It had 37 known vulnerabilities in its packages, five of them critical. Now it has none in the packages it runs with.
 
 ## Known limits
 
-- The quiz reply includes the correct answers, so a client can read them before submitting.
-- `get-surah` reads the text from a data file in another repository that is no longer public, so it fails at the moment. The list, the search and the quizzes do not use that file.
-- The model's reply is parsed as text. Gemini's structured output would be safer.
+- The model can get a fact wrong. The code checks the shape of a question, not whether its answer is true, so don't use it to study without checking.
+- The tests replace the model. I have not run the new version with a real Gemini key yet.
+- There is no app or page, only the API.
 
 ## Run it
 
-You need Node.js 20 or newer, a MongoDB server and a Gemini API key.
+You need Node.js 22 or newer, a MongoDB server and a [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
 git clone https://github.com/fardanahmed/recite-right.git
@@ -37,7 +48,7 @@ The API documentation is at `http://localhost:3000/v1/docs` in development.
 npm test
 ```
 
-133 tests, unit and integration, against a real MongoDB. The Gemini call is mocked, so they need no real key and no internet. Many of the tests come from the boilerplate; the quiz and search tests are mine.
+143 tests, unit and integration, against a real MongoDB. The model and the text service are replaced, so they need no key and no internet. The sign-in and user tests come from the boilerplate; the quiz, search and surah tests are mine.
 
 ## License
 
