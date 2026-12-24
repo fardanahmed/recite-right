@@ -91,5 +91,10 @@
     "prettier": "^3.2.5",
     "rimraf": "^5.0.10",
     "supertest": "^6.3.4"
+  },
+  "overrides": {
+    "swagger-jsdoc": {
+      "minimatch": "11.0.22"
+    }
   }
 }
