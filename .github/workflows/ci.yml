@@ -25,3 +25,15 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose up --build --detach
+      - run: curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors 'http://localhost:3000/v1/search?query=opening'
+      # It has to end by itself. Docker kills it after 10 seconds, and then the code is 137.
+      - run: docker compose stop app && test "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps --all --quiet app)")" = 0
+      - if: failure()
+        run: docker compose logs
