@@ -11,20 +11,15 @@ mongoose.connect(config.mongoose.url, config.mongoose.options).then(() => {
   });
 });
 
-const exitHandler = () => {
-  if (server) {
-    server.close(() => {
-      logger.info('Server closed');
-      process.exit(1);
-    });
-  } else {
-    process.exit(1);
-  }
+// The database connection would keep the process alive, so it has to be ended.
+const stop = (code) => {
+  if (!server) process.exit(code);
+  server.close(() => process.exit(code));
 };
 
 const unexpectedErrorHandler = (error) => {
   logger.error(error);
-  exitHandler();
+  stop(1);
 };
 
 process.on('uncaughtException', unexpectedErrorHandler);
@@ -32,7 +27,5 @@ process.on('unhandledRejection', unexpectedErrorHandler);
 
 process.on('SIGTERM', () => {
   logger.info('SIGTERM received');
-  if (server) {
-    server.close();
-  }
+  stop(0);
 });
