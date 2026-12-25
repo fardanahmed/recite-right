@@ -355,6 +355,12 @@ describe('Auth routes', () => {
         error: 'Please authenticate',
       });
     });
+
+    test('should not say that the token is wrong when the database is away', async () => {
+      const refreshToken = tokenService.generateToken(userOne._id, moment().add(1, 'days'), tokenTypes.REFRESH);
+      jest.spyOn(Token, 'findOne').mockRejectedValue(new Error('no database'));
+      await request(app).post('/v1/auth/refresh-tokens').send({ refreshToken }).expect(500);
+    });
   });
 
   describe('POST /v1/auth/forgot-password', () => {

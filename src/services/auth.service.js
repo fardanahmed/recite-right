@@ -38,20 +38,13 @@ const logout = async (refreshToken) => {
  * @returns {Promise<Object>}
  */
 const refreshAuth = async (refreshToken) => {
-  try {
-    const refreshTokenDoc = await tokenService.verifyToken(refreshToken, tokenTypes.REFRESH);
-    const user = await userService.getUserById(refreshTokenDoc.user);
-    if (!user) {
-      throw new ApiError(httpStatus.UNAUTHORIZED, 'Please authenticate');
-    }
-    await refreshTokenDoc.deleteOne();
-    return tokenService.generateAuthTokens(user);
-  } catch (error) {
-    if (error instanceof ApiError) {
-      throw error;
-    }
+  const refreshTokenDoc = await tokenService.verifyToken(refreshToken, tokenTypes.REFRESH);
+  const user = await userService.getUserById(refreshTokenDoc.user);
+  if (!user) {
     throw new ApiError(httpStatus.UNAUTHORIZED, 'Please authenticate');
   }
+  await refreshTokenDoc.deleteOne();
+  return tokenService.generateAuthTokens(user);
 };
 
 /**
