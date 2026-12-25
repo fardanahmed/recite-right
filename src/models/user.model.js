@@ -3,6 +3,7 @@ const validator = require('validator');
 const bcrypt = require('bcryptjs');
 const { toJSON, paginate } = require('./plugins');
 const { roles } = require('../config/roles');
+const ApiError = require('../utils/ApiError');
 
 const userSchema = mongoose.Schema(
   {
@@ -81,6 +82,9 @@ userSchema.pre('save', async function () {
     user.password = await bcrypt.hash(user.password, 8);
   }
 });
+
+// Two requests at the same moment both find the email free. The index lets one of them through.
+userSchema.post('save', (error, doc, next) => next(error.code === 11000 ? new ApiError(400, 'Email already taken') : error));
 
 /**
  * @typedef User

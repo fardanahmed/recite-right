@@ -91,6 +91,16 @@ describe('Auth routes', () => {
       });
     });
 
+    test('should give an email to one person only, also when two sign up at the same moment', async () => {
+      await User.init();
+      const sent = await Promise.all([1, 2, 3].map(() => request(app).post('/v1/auth/register').send(newUser)));
+      expect(sent.map(({ status, body }) => [status, body.error]).sort()).toEqual([
+        [201, null],
+        [400, 'Email already taken'],
+        [400, 'Email already taken'],
+      ]);
+    });
+
     test('should return 400 error if password length is less than 8 characters', async () => {
       newUser.password = 'passwo1';
 
