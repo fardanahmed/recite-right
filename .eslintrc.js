@@ -6,7 +6,7 @@ module.exports = {
     es2020: true,
   },
   extends: ['eslint:recommended', 'plugin:jest/recommended', 'prettier'],
-  plugins: ['jest', 'security', 'prettier'],
+  plugins: ['jest', 'prettier'],
   parserOptions: {
     ecmaVersion: 2022,
     sourceType: 'module',
@@ -17,7 +17,6 @@ module.exports = {
     'no-underscore-dangle': 'off',
     'consistent-return': 'off',
     'jest/expect-expect': 'off',
-    'security/detect-object-injection': 'off',
     'prettier/prettier': 'error',
   },
 };
