@@ -453,6 +453,16 @@ describe('Auth routes', () => {
       });
     });
 
+    test('a token for another purpose does not set a new password', async () => {
+      await insertUsers([userOne]);
+      const { body } = await request(app).post('/v1/auth/login').send({ email: userOne.email, password: userOne.password });
+      await request(app)
+        .post('/v1/auth/reset-password')
+        .query({ token: body.data.tokens.refresh.token })
+        .send({ password: 'password2' })
+        .expect(httpStatus.UNAUTHORIZED);
+    });
+
     test('should return 401 if reset password token is expired', async () => {
       await insertUsers([userOne]);
       const expires = moment().subtract(1, 'minutes');
