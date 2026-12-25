@@ -1,32 +1,21 @@
-version: '3'
-
 services:
-  node-app:
+  app:
     build: .
-    image: node-app
+    env_file: .env
     environment:
-      - MONGODB_URL=mongodb://mongodb:27017/recite-right
+      MONGODB_URL: mongodb://mongodb:27017/recite-right
     ports:
       - '3000:3000'
     depends_on:
       - mongodb
-    volumes:
-      - .:/usr/src/node-app
-    networks:
-      - node-network
+    restart: on-failure
 
   mongodb:
-    image: mongo:4.2.1-bionic
+    image: mongo:7
     ports:
-      - '27017:27017'
+      - '127.0.0.1:27017:27017'
     volumes:
       - dbdata:/data/db
-    networks:
-      - node-network
 
 volumes:
   dbdata:
-
-networks:
-  node-network:
-    driver: bridge

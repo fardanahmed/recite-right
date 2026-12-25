@@ -14,7 +14,7 @@ const router = express.Router();
  *     parameters:
  *       - { in: query, name: query, schema: { type: string, maxLength: 50 }, example: opening }
  *     responses:
- *       "200": { description: The matching surahs, or all 114 without a query }
+ *       "200": { description: 'The matching surahs, or all 114 without a query' }
  *       "400": { description: The query is too long }
  */
 router.get('/', validate(searchSurahs), searchController.search);

@@ -1,12 +1,12 @@
 const surahs = require('../components/surahs');
 
-const all = Object.entries(surahs).map(([id, { arabic, latin, english, ayah, location }]) => ({
+const all = Object.entries(surahs).map(([id, { arabic, latin, english, ayahs, place }]) => ({
   id: Number(id),
   arabicName: arabic,
   name: latin,
   englishName: english,
-  numberOfAyahs: ayah,
-  revelationType: location === 1 ? 'Meccan' : 'Medinan',
+  numberOfAyahs: ayahs,
+  revelationType: place,
 }));
 
 const searchService = (query = '') => {

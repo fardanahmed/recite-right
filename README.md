@@ -2,7 +2,7 @@
 
 A backend API for a Quran recitation app: surah data, search, and quizzes written by a language model. Node.js, Express and MongoDB. A learning project from 2025, not deployed.
 
-It is a fork of [hagopj13/node-express-boilerplate](https://github.com/hagopj13/node-express-boilerplate), which provides the sign-in flow, the user routes, roles, pagination, logging and the Docker setup.
+It is a fork of [hagopj13/node-express-boilerplate](https://github.com/hagopj13/node-express-boilerplate), which provides the sign-in flow, the user routes, roles, pagination and logging.
 
 ## What I added
 
@@ -20,6 +20,8 @@ I came back to this and found that most of it had stopped working, while all the
 - The reply to a new quiz included the answers.
 - Search looked in a database table that nothing ever filled.
 - The surah text came from a file that is no longer public.
+- Surah 84 could not be opened, because my table had the wrong number of ayahs for it. Nine surahs named the wrong place of revelation.
+- It did not start in production, and Docker had to kill it to stop it.
 - It had 37 known vulnerabilities in its packages, five of them critical. Now it has none in the packages it runs with.
 
 ## Known limits
@@ -40,6 +42,8 @@ cp .env.example .env   # set MONGODB_URL, JWT_SECRET and GEMINI_API_KEY
 npm run dev
 ```
 
+Or with Docker, which brings its own MongoDB: `docker compose up`.
+
 The API documentation is at `http://localhost:3000/v1/docs` in development.
 
 ## Tests
@@ -48,7 +52,7 @@ The API documentation is at `http://localhost:3000/v1/docs` in development.
 npm test
 ```
 
-145 tests, unit and integration, against a real MongoDB. The model and the text service are replaced, so they need no key and no internet. The sign-in and user tests come from the boilerplate; the quiz, search and surah tests are mine.
+155 tests, unit and integration, against a real MongoDB. The model and the text service are replaced, so they need no key and no internet. The sign-in and user tests come from the boilerplate; the quiz, search and surah tests are mine.
 
 ## License
 

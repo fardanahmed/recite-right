@@ -91,6 +91,16 @@ describe('Auth routes', () => {
       });
     });
 
+    test('should give an email to one person only, also when two sign up at the same moment', async () => {
+      await User.init();
+      const sent = await Promise.all([1, 2, 3].map(() => request(app).post('/v1/auth/register').send(newUser)));
+      expect(sent.map(({ status, body }) => [status, body.error]).sort()).toEqual([
+        [201, null],
+        [400, 'Email already taken'],
+        [400, 'Email already taken'],
+      ]);
+    });
+
     test('should return 400 error if password length is less than 8 characters', async () => {
       newUser.password = 'passwo1';
 
@@ -345,6 +355,12 @@ describe('Auth routes', () => {
         error: 'Please authenticate',
       });
     });
+
+    test('should not say that the token is wrong when the database is away', async () => {
+      const refreshToken = tokenService.generateToken(userOne._id, moment().add(1, 'days'), tokenTypes.REFRESH);
+      jest.spyOn(Token, 'findOne').mockRejectedValue(new Error('no database'));
+      await request(app).post('/v1/auth/refresh-tokens').send({ refreshToken }).expect(500);
+    });
   });
 
   describe('POST /v1/auth/forgot-password', () => {
@@ -435,6 +451,16 @@ describe('Auth routes', () => {
         success: false,
         error: 'Password reset failed',
       });
+    });
+
+    test('a token for another purpose does not set a new password', async () => {
+      await insertUsers([userOne]);
+      const { body } = await request(app).post('/v1/auth/login').send({ email: userOne.email, password: userOne.password });
+      await request(app)
+        .post('/v1/auth/reset-password')
+        .query({ token: body.data.tokens.refresh.token })
+        .send({ password: 'password2' })
+        .expect(httpStatus.UNAUTHORIZED);
     });
 
     test('should return 401 if reset password token is expired', async () => {

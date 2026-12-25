@@ -20,7 +20,7 @@ const fetchAyahs = async (surahId) => {
   if (!response.ok) throw new Error(`The text service answered ${response.status}`);
   const { data } = await response.json();
   const ayahs = data.ayahs.map(({ numberInSurah, text }) => ({ number: numberInSurah, text }));
-  if (ayahs.length !== surahs[surahId].ayah) throw new Error(`Surah ${surahId} came with ${ayahs.length} ayahs`);
+  if (ayahs.length !== surahs[surahId].ayahs) throw new Error(`Surah ${surahId} came with ${ayahs.length} ayahs`);
   texts.set(surahId, ayahs); // It never changes, so one request per surah is enough.
   return ayahs;
 };
@@ -38,8 +38,8 @@ const getSurahById = async (surahId) => {
     id: String(surahId),
     name: surah.arabic,
     nameTranslation: surah.english,
-    numberOfAyahs: surah.ayah,
-    revelationType: surah.location === 1 ? 'Meccan' : 'Medinan',
+    numberOfAyahs: surah.ayahs,
+    revelationType: surah.place,
     ayahs,
   };
 };

@@ -6,6 +6,7 @@ const swaggerDef = {
   info: {
     title: 'Recite Right API documentation',
     version,
+    description: 'Every answer but a 204 is { success, message, data, error }. Shown here is what stands in data.',
   },
   servers: [
     {

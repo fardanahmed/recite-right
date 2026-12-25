@@ -21,7 +21,10 @@ describe('Surah routes', () => {
     await request(app).get('/v1/surah/get-surah/112').expect(200);
     expect(first.body.data).toMatchObject({ id: '112', numberOfAyahs: 4, revelationType: 'Meccan' });
     expect(first.body.data.ayahs[3]).toEqual({ number: 4, text: 'ayah 4' });
-    expect(fetched).toHaveBeenCalledTimes(1);
+    expect(fetched.mock.calls).toEqual([
+      // The Arabic text, and never a wait without an end.
+      ['https://api.alquran.cloud/v1/surah/112/quran-uthmani', { signal: expect.any(AbortSignal) }],
+    ]);
   });
 
   test('an incomplete text is not passed on, and not remembered', async () => {
@@ -32,6 +35,8 @@ describe('Surah routes', () => {
   });
 
   test('the text service being away is a 502, not a crash', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue({ ...reply(6), ok: false, status: 500 });
+    await request(app).get('/v1/surah/get-surah/114').expect(502);
     jest.spyOn(global, 'fetch').mockRejectedValue(new Error('no line'));
     await request(app).get('/v1/surah/get-surah/114').expect(502);
   });

@@ -24,8 +24,7 @@ const createUser = async (userBody) => {
  * @returns {Promise<QueryResult>}
  */
 const queryUsers = async (filter, options) => {
-  const users = await User.paginate(filter, options);
-  return users;
+  return User.paginate(filter, options);
 };
 
 /**
@@ -71,16 +70,11 @@ const updateUserById = async (userId, updateBody) => {
  * @returns {Promise<User>}
  */
 const deleteUserById = async (userId) => {
-  const user = await getUserById(userId);
+  const user = await User.findByIdAndDelete(userId);
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
   }
-  try {
-    await User.deleteOne({ _id: userId });
-    return user;
-  } catch (error) {
-    throw new Error(`Failed to delete user: ${error.message}`);
-  }
+  return user;
 };
 
 module.exports = {

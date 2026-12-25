@@ -34,11 +34,11 @@ const router = express.Router();
  *               topic: { type: string, minLength: 3, maxLength: 200, example: Names of the surahs 78 to 114 }
  *               numQuestions: { type: integer, minimum: 1, maximum: 20, default: 15 }
  *     responses:
- *       "201": { description: The quiz, without the right answers }
+ *       "201": { description: 'The quiz, without the right answers' }
  *       "400": { description: The topic or the number of questions is not valid }
  *       "401": { description: Not signed in }
  *       "429": { description: Too many quizzes in one hour }
- *       "502": { description: The model did not answer, or sent no usable questions }
+ *       "502": { description: 'The model did not answer, or sent no usable questions' }
  */
 router.post('/', auth(), validate(quizValidation.generateQuiz), quizLimiter, quizController.createQuiz);
 
@@ -83,7 +83,7 @@ router.get('/list', auth(), quizController.getQuizzes);
  *                     selectedOption: { type: integer, minimum: 0, maximum: 3 }
  *     responses:
  *       "200": { description: The score and the right answers }
- *       "400": { description: An answer is missing, given twice, or belongs to a different quiz }
+ *       "400": { description: 'An answer is missing, given twice, or belongs to a different quiz' }
  *       "401": { description: Not signed in }
  *       "404": { description: No such quiz }
  *       "409": { description: The user has already answered this quiz }
