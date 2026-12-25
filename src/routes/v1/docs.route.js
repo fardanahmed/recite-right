@@ -11,11 +11,6 @@ const specs = swaggerJsdoc({
 });
 
 router.use('/', swaggerUi.serve);
-router.get(
-  '/',
-  swaggerUi.setup(specs, {
-    explorer: true,
-  }),
-);
+router.get('/', swaggerUi.setup(specs));
 
 module.exports = router;
